@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sadhana Exam Tracker</title>
+    <style>
+        :root {
+            --primary: #8914cc; 
+            --bg: #f8fafc; 
+            --card: #ffffff; 
+            --text: #1e293b; 
+            --border: #e2e8f0;
+            --error: #ef4444;
+        }
+        body { 
+            font-family: 'Inter', system-ui, sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text); 
+            padding: 15px; 
+            display: flex; 
+            justify-content: center; 
+        }
+        .container { 
+            max-width: 500px; 
+            width: 100%; 
+            background: var(--card); 
+            padding: 25px; 
+            border-radius: 24px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            border-top: 8px solid var(--primary); 
+        }
+        
+        h2 { text-align: center; color: var(--primary); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .section-title { 
+            font-size: 0.85rem; 
+            font-weight: 800; 
+            text-transform: uppercase; 
+            color: #151B54; 
+            margin: 25px 0 10px 0; 
+            border-bottom: 2px solid #f1f5f9; 
+            padding-bottom: 5px; 
+        }
+        
+        /* Pure white backgrounds for all boxes */
+        .form-box { 
+            background: #ffffff; 
+            padding: 15px; 
+            border-radius: 15px; 
+            margin-bottom: 15px; 
+            border: 1.5px solid var(--border); 
+        }
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; color: #1e293b; }
+        
+        input, select, textarea { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1.5px solid var(--border); 
+            border-radius: 12px; 
+            font-size: 0.95rem; 
+            transition: all 0.2s; 
+            box-sizing: border-box; 
+            background: #ffffff; 
+        }
+        
+        input:focus, select:focus { outline: none; border-color: var(--primary); background: #ffffff; }
+        
+        /* Auto-filled field styling */
+        input[readonly] { background: #f1f5f9; color: #64748b; cursor: not-allowed; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        /* Status & Error Display */
+        #statusBox, #errorBox { padding: 12px; border-radius: 12px; font-weight: 800; text-align: center; margin-top: 10px; display: none; }
+        .pass { background: #dcfce7; color: #166534; border: 2px solid #166534; }
+        .fail { background: #fee2e2; color: #991b1b; border: 2px solid #991b1b; }
+        .warning { background: #fef2f2; color: var(--error); border: 2px solid var(--error); }
+
+        #correctionSection { display: none; background: #fff1f2; border: 2px dashed #fb7185; padding: 15px; border-radius: 12px; margin-top: 15px; }
+        .checkbox-group { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #991b1b; }
+        .checkbox-group input { width: 20px; height: 20px; }
+
+        .btn-submit { 
+            width: 100%; 
+            padding: 16px; 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            border-radius: 14px; 
+            font-size: 1rem; 
+            font-weight: 700; 
+            cursor: pointer; 
+            margin-top: 10px; 
+            box-shadow: 0 4px 12px rgba(137, 20, 204, 0.3); 
+        }
+        .btn-submit:disabled { background: #cbd5e1; cursor: not-allowed; box-shadow: none; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .fade-in { animation: fadeIn 0.3s ease; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Exam Scheduled</h2>
+
+    <form id="examForm">
+        <div class="section-title">Step 1: Identity</div>
+        <div class="form-box">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="name" placeholder="NAME SURNAME IN CAPITAL LETTERS" required onblur="calculateSrNo()">
+            </div>
+            <div class="grid">
+                <div class="form-group">
+                    <label>Standard</label>
+                    <select id="std" required><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Medium</label>
+                    <select id="medium" required><option>English</option><option>Gujarati</option></select>
+                </div>
+            </div>
+            <div class="grid">
+                <div class="form-group">
+                    <label>Date (DT)</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div class="form-group">
+                    <label>Day</label>
+                    <select id="day" required>
+                        <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                        <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">Step 2: Exam Details</div>
+        <div class="form-box">
+                <div class="form-group">
+                    <label>Sr. No (Exam Number)</label>
+                    <input type="number" id="sr_no" placeholder="Enter Name..." readonly required>
+                </div>
+
+            <div class="grid">
+                <div class="form-group">
+                    <label>Sub (Subject)</label>
+                    <input type="text" id="sub" placeholder="e.g. Science" required>
+                </div>
+                <div class="form-group">
+                    <label>Ch. (Chapter)</label>
+                    <input type="text" id="chapter" placeholder="e.g. 1 to 9" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>O / W (Oral or Written)</label>
+                <select id="mode" required><option value="W">Written (W)</option><option value="O">Oral (O)</option></select>
+            </div>
+
+            <div class="grid">
+                <div class="form-group">
+                    <label>T. Marks (Total)</label>
+                    <input type="number" id="t_marks" placeholder="0" required oninput="checkMarks()">
+                </div>
+                <div class="form-group">
+                    <label>O. Marks (Obtained)</label>
+                    <input type="number" id="o_marks" placeholder="0" required oninput="checkMarks()">
+                </div>
+            </div>
+
+            <div id="errorBox" class="warning">❌ Obtained marks cannot exceed Total marks!</div>
+            <div id="statusBox"></div>
+
+            <div id="correctionSection">
+                <p style="margin: 0 0 10px 0; font-size: 0.85rem; color: #b91c1c; font-weight: 800;">⚠️ BELOW 60%: Correction Required</p>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="three_time">
+                    <label style="margin:0">3-Time Practice Done?</label>
+                </div>
+            </div>
+            
+            <div class="grid" style="margin-top:15px;">
+                <div class="form-group">
+                    <label>I have informed my parents about marks</label>
+                    <input type="checkbox" id="parent_info" style="width: 20px; height: 20px;" required>
+                </div>
+                <div class="form-group">
+                    <label>P.Sign (Parent)</label>
+                    <input type="text" id="p_sign" placeholder="Parent Contact" required>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">Step 3: Goal Tracking</div> 
+        <div class="form-box"> 
+            <div class="form-group"> 
+                <label>My Current Year Goal Marks / %</label> 
+                <input type="text" id="goal_target" placeholder="e.g. 95%" required> 
+            </div> 
+            <div class="form-group"> 
+                <label>Did I achieve my goal in this exam?</label> 
+                <select id="goal_achieved" onchange="toggleGoalReason()" required> 
+                    <option value="">Select Status...</option> 
+                    <option value="Yes">Yes</option> 
+                    <option value="No">No</option> 
+                </select> 
+            </div> 
+            <div id="reasonDropdownGroup" class="form-group fade-in" style="display: none;"> 
+                <label>Why was the goal not met? (Reason)</label> 
+                <select id="not_met_reason" onchange="toggleOtherBox()">
+                    <option value="">Select a reason...</option>
+                    <option>Health Issues (Physical or Mental)</option>
+                    <option>Family Functions</option>
+                    <option>Out of Station</option>
+                    <option>Unexpected Guests</option>
+                    <option>Overconfidence in a Simple Subject</option>
+                    <option>Incomplete Resources or Notes</option>
+                    <option>Distractions (Digital or Environmental)</option>
+                    <option>Sudden Power Cut or Technical Issues</option>
+                    <option>Lack of Sleep (Late Night Cramming)</option>
+                    <option>Misunderstanding the Exam Syllabus</option>
+                    <option>Exam fear</option>
+                    <option value="other">Other Reason</option>
+                </select>
+            </div> 
+            <div id="otherDescriptionBox" class="form-group fade-in" style="display: none;">
+                <label>Specify Other Reason</label>
+                <textarea id="goal_reason" rows="3" placeholder="Enter description here..."></textarea>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">Submit Exam Record</button>
+    </form>
+</div>
+
+<script>
+    document.getElementById('date').valueAsDate = new Date();
+    
+    function toggleGoalReason() {
+        const achieved = document.getElementById('goal_achieved').value;
+        const reasonGroup = document.getElementById('reasonDropdownGroup');
+        const otherBox = document.getElementById('otherDescriptionBox');
+        const reasonSelect = document.getElementById('not_met_reason');
+        
+        if (achieved === "No") {
+            reasonGroup.style.display = "block";
+            reasonSelect.required = true;
+        } else {
+            reasonGroup.style.display = "none";
+            otherBox.style.display = "none";
+            reasonSelect.required = false;
+            document.getElementById('goal_reason').required = false;
+            document.getElementById('not_met_reason').value = "";
+            document.getElementById('goal_reason').value = "";
+        }
+    }
+
+    function toggleOtherBox() {
+        const reason = document.getElementById('not_met_reason').value;
+        const otherBox = document.getElementById('otherDescriptionBox');
+        const reasonText = document.getElementById('goal_reason');
+        
+        if (reason === "other") {
+            otherBox.style.display = "block";
+            reasonText.required = true;
+        } else {
+            otherBox.style.display = "none";
+            reasonText.required = false;
+            document.getElementById('goal_reason').value = "";
+        }
+    }
+    
+    function checkMarks() {
+        const total = parseFloat(document.getElementById('t_marks').value);
+        const obtained = parseFloat(document.getElementById('o_marks').value);
+        const statusBox = document.getElementById('statusBox');
+        const errorBox = document.getElementById('errorBox');
+        const correctionSection = document.getElementById('correctionSection');
+        const checkbox = document.getElementById('three_time');
+        const submitBtn = document.getElementById('submitBtn');
+
+        errorBox.style.display = "none";
+        statusBox.style.display = "none";
+        correctionSection.style.display = "none";
+        submitBtn.disabled = false;
+
+        if (!isNaN(total) && !isNaN(obtained)) {
+            if (obtained > total) {
+                errorBox.style.display = "block";
+                submitBtn.disabled = true;
+                return;
+            }
+
+            if (total > 0) {
+                const percentage = (obtained / total) * 100;
+                statusBox.style.display = "block";
+
+                if (percentage >= 60) {
+                    statusBox.innerText = "60% + (PASS)";
+                    statusBox.className = "pass";
+                    checkbox.required = false;
+                } else {
+                    statusBox.innerText = "60% - (IMPROVEMENT REQUIRED)";
+                    statusBox.className = "fail";
+                    correctionSection.style.display = "block";
+                    checkbox.required = true;
+                }
+            }
+        }
+    }
+
+    function calculateSrNo() {
+        const fullName = document.getElementById('name').value.trim().toUpperCase();
+        const srNoInput = document.getElementById('sr_no');
+
+        if (fullName.length > 2) {
+            const storageKey = "srNo_" + fullName.replace(/\s+/g, '_');
+            let lastUsed = localStorage.getItem(storageKey) || 0;
+            srNoInput.value = parseInt(lastUsed) + 1;
+        } else {
+            srNoInput.value = "";
+        }
+    }
+
+    document.getElementById('examForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const fullName = document.getElementById('name').value.trim().toUpperCase();
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbxbKkMYsSg6BSccsFOSaRyLAJpPWMN4bkATBZEhTeRrqKbbqXuTt1sXu4U8WuBni5kf/exec';
+
+    btn.disabled = true;
+    btn.innerText = "Saving to Google Sheets...";
+
+    const data = new URLSearchParams();
+    data.append("name", document.getElementById('name').value);
+    data.append("std", document.getElementById('std').value);
+    data.append("medium", document.getElementById('medium').value);
+    data.append("date", document.getElementById('date').value);
+    data.append("day", document.getElementById('day').value);
+    data.append("sr_no", document.getElementById('sr_no').value);
+    data.append("sub", document.getElementById('sub').value);
+    data.append("chapter", document.getElementById('chapter').value);
+    data.append("mode", document.getElementById('mode').value);
+    data.append("t_marks", document.getElementById('t_marks').value);
+    data.append("o_marks", document.getElementById('o_marks').value);
+    data.append("goal_target", document.getElementById('goal_target').value);
+    data.append("goal_achieved", document.getElementById('goal_achieved').value);
+    data.append("not_met_reason", document.getElementById('not_met_reason').value);
+    data.append("goal_reason", document.getElementById('goal_reason').value);
+
+    fetch(scriptURL, { method: 'POST', body: data })
+        .then(response => {
+            const storageKey = "srNo_" + fullName.replace(/\s+/g, '_');
+            localStorage.setItem(storageKey, document.getElementById('sr_no').value);
+            alert("Success! Data recorded in Google Sheets.");
+            location.reload(); 
+        })
+        .catch(error => {
+            alert("Error saving data!");
+            btn.disabled = false;
+            btn.innerText = "Submit Exam Record";
+        });
+});
+</script>
+
+</body>
+</html>
